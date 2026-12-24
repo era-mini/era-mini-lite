@@ -1,0 +1,59 @@
+{
+  "skill_id": "SK005",
+  "skill_name": "Surgeon Editor",
+  "_meta": {
+    "thresholds_note": "Khóa 'thresholds' được scripts/SK005_overwrite_detector.py đọc khi chạy; thiếu khóa, sai kiểu hoặc warn >= block -> exit 3 (ERR_CONFIG_INVALID). Bằng ngưỡng = chưa vượt.",
+    "script_checks": "Script chỉ kiểm CHK_SCOPE, CHK_MATCH, tỉ lệ xâm lấn và kích thước replacement; CHK_TOOL, CHK_PRESERVE, CHK_LOGIC là kỷ luật của AI."
+  },
+  "pre_op_checklist": [
+    {
+      "id": "CHK_SCOPE",
+      "question": "Phạm vi thay đổi có ≤ 20 dòng không?",
+      "pass_condition": "scope_lines <= 20",
+      "fail_action": "Chia theo khối trách nhiệm trong phạm vi việc được giao, lưu snapshot và kiểm diff. Chỉ xin quyết định khi phạm vi vượt quyền đã giao.",
+      "severity": "WARNING"
+    },
+    {
+      "id": "CHK_TOOL",
+      "question": "Đang dùng replace_file_content thay vì write_to_file+Overwrite?",
+      "pass_condition": "tool == 'replace_file_content' OR (tool == 'write_to_file' AND file_not_exists)",
+      "fail_action": "Hủy ngay. Chuyển sang replace_file_content. write_to_file+Overwrite là PHẪU THUẬT MÙ.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "CHK_MATCH",
+      "question": "TargetContent có khớp 100% với nội dung thực tế file gốc không?",
+      "pass_condition": "target_content_exact_match == true",
+      "fail_action": "Hủy. Dùng view_file đọc lại file thực tế. KHÔNG đoán mò TargetContent.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "CHK_PRESERVE",
+      "question": "Toàn bộ Comment, Docstring, code NGOÀI vùng sửa có còn nguyên không?",
+      "pass_condition": "lines_outside_range == preserved",
+      "fail_action": "Vi phạm nghiêm trọng. Hoàn tác ngay lập tức và báo cáo chủ dự án.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "CHK_LOGIC",
+      "question": "Mental Simulation đã chạy (tự giả lập file sau khi sửa)?",
+      "pass_condition": "mental_simulation_done == true",
+      "fail_action": "Bắt buộc giả lập trước. Không submit khi chưa Mental Simulation.",
+      "severity": "WARNING"
+    }
+  ],
+  "allowed_exception": {
+    "condition": "CẢ 3 điều kiện phải thỏa mãn đồng thời",
+    "rules": [
+      "File là CẤU HÌNH THUẦN (config.json, log_registry.json, ui_registry.json) — KHÔNG có Business Logic",
+      "Đã sao lưu file gốc trước khi ghi đè và ghi đường dẫn bản sao lưu vào báo cáo",
+      "File < 100 dòng HOẶC file CHƯA TỒN TẠI (tạo mới hoàn toàn)"
+    ]
+  },
+  "thresholds": {
+    "scope_warn_pct": 60,
+    "scope_block_pct": 90,
+    "replacement_max_ratio": 3,
+    "scope_max_lines": 20
+  }
+}

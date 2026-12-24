@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "registry_id": "SK005_LOG_REGISTRY",
+    "owner": "surgeon-editor",
+    "note": "Moi chuoi hien thi cua SK005_overwrite_detector.py, tra bang ID theo ngon ngu (vi/en). Thieu ID hoac format loi -> in chinh ID."
+  },
+  "messages": {
+    "cli.description": {"vi": "SK005 Overwrite Detector — kiểm phạm vi phẫu thuật và khớp nguyên văn", "en": "SK005 Overwrite Detector — surgical scope and exact-match check"},
+    "cli.help_file": {"vi": "Đường dẫn file cần sửa", "en": "Path to the file being edited"},
+    "cli.help_start": {"vi": "Dòng bắt đầu vùng sửa (tính từ 1)", "en": "First line of the edit range (1-based)"},
+    "cli.help_end": {"vi": "Dòng kết thúc vùng sửa", "en": "Last line of the edit range"},
+    "cli.help_target": {"vi": "TargetContent phải khớp nguyên văn vùng sửa", "en": "TargetContent that must match the range verbatim"},
+    "cli.help_replacement": {"vi": "ReplacementContent mới (tùy chọn)", "en": "New ReplacementContent (optional)"},
+    "cli.help_target_file": {"vi": "File UTF-8 chứa TargetContent (thay cho -t)", "en": "UTF-8 file holding TargetContent (instead of -t)"},
+    "cli.help_replacement_file": {"vi": "File UTF-8 chứa ReplacementContent (thay cho -r)", "en": "UTF-8 file holding ReplacementContent (instead of -r)"},
+    "report.title": {"vi": "🔬 [SK005 SCANNER] Kiểm tra phạm vi phẫu thuật: {path}", "en": "🔬 [SK005 SCANNER] Checking surgical scope: {path}"},
+    "report.total_lines": {"vi": "   📊 Tổng dòng file  : {total}", "en": "   📊 Total lines     : {total}"},
+    "report.scope": {"vi": "   📏 Vùng can thiệp : dòng {start} → {end} ({lines} dòng | {pct:.1f}%)", "en": "   📏 Edit range     : lines {start} → {end} ({lines} lines | {pct:.1f}%)"},
+    "report.verdict_safe": {"vi": "✅ [AN TOÀN] Đạt chuẩn Surgeon Mode. Bảo toàn {kept} dòng còn lại.", "en": "✅ [SAFE] Surgeon Mode satisfied. {kept} other lines preserved."},
+    "report.verdict_warn": {"vi": "⚠️  [CẢNH BÁO] Có phát hiện cần xác nhận trước khi sửa.", "en": "⚠️  [WARNING] Findings need confirmation before editing."},
+    "report.verdict_reject": {"vi": "🚫 [TỪ CHỐI] Vi phạm Surgeon Mode — không được sửa.", "en": "🚫 [REJECTED] Surgeon Mode violated — do not edit."},
+    "ERR_FILE_NOT_FOUND": {"vi": "❌ [ERR_FILE_NOT_FOUND] Không tìm thấy file: {path}", "en": "❌ [ERR_FILE_NOT_FOUND] File not found: {path}"},
+    "ERR_FILE_UNREADABLE": {"vi": "❌ [ERR_FILE_UNREADABLE] Không đọc được file hoặc không phải UTF-8: {path}", "en": "❌ [ERR_FILE_UNREADABLE] Cannot read file or not UTF-8: {path}"},
+    "ERR_INVALID_RANGE": {"vi": "❌ [ERR_INVALID_RANGE] Vùng sửa [{start}–{end}] không hợp lệ (file có {total} dòng).", "en": "❌ [ERR_INVALID_RANGE] Edit range [{start}–{end}] invalid (file has {total} lines)."},
+    "ERR_TARGET_REQUIRED": {"vi": "❌ [ERR_TARGET_REQUIRED] Bắt buộc có TargetContent (-t hoặc --target-file).", "en": "❌ [ERR_TARGET_REQUIRED] TargetContent is required (-t or --target-file)."},
+    "ERR_TARGET_EMPTY": {"vi": "❌ [ERR_TARGET_EMPTY] TargetContent rỗng hoặc chỉ có khoảng trắng.", "en": "❌ [ERR_TARGET_EMPTY] TargetContent is empty or whitespace only."},
+    "ERR_CONFIG_INVALID": {"vi": "❌ [ERR_CONFIG_INVALID] Checklist ngưỡng thiếu khóa/sai kiểu/sai thứ tự: {path}", "en": "❌ [ERR_CONFIG_INVALID] Threshold checklist missing keys/wrong type/wrong order: {path}"},
+    "ERR_TARGET_MISMATCH": {"vi": "🚫 [ERR_TARGET_MISMATCH] TargetContent không khớp nguyên văn dòng {start}–{end}. Đọc lại file trước khi mổ.", "en": "🚫 [ERR_TARGET_MISMATCH] TargetContent does not match lines {start}–{end} verbatim. Re-read the file first."},
+    "ERR_SURGEON_VIOLATED": {"vi": "🚫 [ERR_SURGEON_VIOLATED] Tỉ lệ xâm lấn {pct:.1f}% > {block}% — đây là đập đi xây lại.", "en": "🚫 [ERR_SURGEON_VIOLATED] Edit ratio {pct:.1f}% > {block}% — this is a rewrite."},
+    "WARN_TARGET_NOT_UNIQUE": {"vi": "⚠️  [WARN_TARGET_NOT_UNIQUE] TargetContent xuất hiện {count} lần trong file.", "en": "⚠️  [WARN_TARGET_NOT_UNIQUE] TargetContent occurs {count} times in the file."},
+    "WARN_SCOPE_OVER_LIMIT": {"vi": "⚠️  [WARN_SCOPE_OVER_LIMIT] Vùng sửa {lines} dòng > {limit} dòng — chia khối nhỏ.", "en": "⚠️  [WARN_SCOPE_OVER_LIMIT] Range of {lines} lines > {limit} — split into blocks."},
+    "WARN_OVER_EDIT_RATIO": {"vi": "⚠️  [WARN_OVER_EDIT_RATIO] Tỉ lệ xâm lấn {pct:.1f}% > {warn}%.", "en": "⚠️  [WARN_OVER_EDIT_RATIO] Edit ratio {pct:.1f}% > {warn}%."},
+    "WARN_REPLACEMENT_BLOAT": {"vi": "⚠️  [WARN_REPLACEMENT_BLOAT] Replacement {rep_lines} dòng gấp {ratio:.1f}x Target {target_lines} dòng (tối đa {max}x).", "en": "⚠️  [WARN_REPLACEMENT_BLOAT] Replacement {rep_lines} lines is {ratio:.1f}x Target {target_lines} lines (max {max}x)."},
+    "INFO_REPLACEMENT_SKIPPED": {"vi": "ℹ️  [INFO_REPLACEMENT_SKIPPED] Không có ReplacementContent — bỏ kiểm kích thước.", "en": "ℹ️  [INFO_REPLACEMENT_SKIPPED] No ReplacementContent — size check skipped."},
+    "INFO_TARGET_MATCH": {"vi": "✅ [INFO_TARGET_MATCH] TargetContent khớp nguyên văn dòng {start}–{end}.", "en": "✅ [INFO_TARGET_MATCH] TargetContent matches lines {start}–{end} verbatim."}
+  }
+}
