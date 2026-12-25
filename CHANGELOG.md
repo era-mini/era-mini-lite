@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-25
+- New `install.cmd`: installer in plain cmd.exe for Windows. A default Windows (PowerShell execution policy `Restricted`) refuses to run `install.ps1`; `install.cmd` runs there without turning any protection off. Same behaviour as `install.ps1`: never overwrites, keeps your `.gitignore`/`.gitattributes` and prints the missing lines, `--dry-run`, safe to run again, never deletes. Double-click it to be asked for the project folder. Tests in `tests/test_install_cmd.py`.
+- README: Windows uses `install.cmd` first; what "running scripts is disabled" means; manual copy for Windows (File Explorer, PowerShell commands typed by hand).
+- `.gitattributes`: `*.cmd` files use CRLF line endings.
+- New `INSTALL_FOR_AI.md` (English, Vietnamese below): what an AI does when asked to install Lite. Default package folder `D:\ERA-Mini-Lite`, else `E:\ERA-Mini-Lite`, else `%USERPROFILE%\Downloads\ERA-Mini-Lite` (macOS, Linux: `~/ERA-Mini-Lite`); ask the user once before writing outside the project; dry run first; never switch a protection off. README Quick start points to it. The installers do not copy it.
+- README and blueprint: new section "Where it installs": per project only, the package folder just keeps the package, fine with one or two of the three tools, how to remove it.
+
 ## 1.0.0 — 2026-12-25
 - Installers `install.ps1` (Windows) and `install.sh` (macOS, Linux, Git Bash): copy the package into a project without overwriting anything, put `LICENSE` and `NOTICE.md` in `docs/era-mini-lite/`, and link `.claude/skills/` and `.agents/skills/` to the one real copy in `skills/`. Dry-run mode, safe to run again, never deletes. Tests in `tests/test_install.py`.
 - `BLUEPRINT_TQ_ERAMini_Lite.md` (Vietnamese copy in `docs/vi/`): map of the package with the standard folder tree; `templates/BLUEPRINT_TQ.md` for your own project.

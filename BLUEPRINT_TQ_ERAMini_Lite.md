@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Package | ERA Mini Lite — rules, templates and two skills for disciplined AI coding |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | RELEASE |
 | Works with | Claude Code, Codex, Antigravity |
 | License | MIT (`LICENSE`, credits in `NOTICE.md`) |
@@ -24,6 +24,9 @@
 - **Scope:** one rule file (`AGENTS.md`), a task list, an idea inbox, four templates, a read-only reviewer,
   two skills, and an install script that links the skills for each tool.
 - **Not included:** servers, paid services, network calls, changes to your machine-wide settings.
+- **Where it installs:** per project, only into the folder you choose; nothing for the whole machine and no change to
+  the tools' own settings. The package folder only keeps the package for reinstalling and upgrading. With only one or
+  two of the three tools, the other tools' parts just sit unused. Details: section "Where it installs" in `README.md`.
 
 ## 2. Standard folder tree
 The package, as you download it:
@@ -32,15 +35,17 @@ era-mini-lite/
 ├── AGENTS.md                      the project rules (the AI loads this)
 ├── CLAUDE.md                      one line, @AGENTS.md, so Claude Code loads the same rules
 ├── README.md                      start here
+├── INSTALL_FOR_AI.md              steps for an AI asked to install Lite (stays in the package)
 ├── BLUEPRINT_TQ_ERAMini_Lite.md   this map
 ├── CHANGELOG.md                   what changed in each version
 ├── LICENSE                        MIT
 ├── NOTICE.md                      name and credits
 ├── TASKS.md                       task list: one checkbox line per task, Handoff section at the end
 ├── IDEA_INBOX.md                  ideas and rules not settled yet
-├── install.ps1                    installer for Windows (PowerShell)
+├── install.cmd                    installer for Windows (plain cmd.exe, runs on a default Windows)
+├── install.ps1                    installer for Windows PowerShell, when scripts are allowed
 ├── install.sh                     installer for macOS and Linux (bash)
-├── .gitattributes                 line endings: LF everywhere
+├── .gitattributes                 line endings: LF everywhere, CRLF for install.cmd
 ├── .gitignore                     secrets, drafts, experiments, skill links
 ├── .claude/
 │   └── agents/reviewer.md         read-only reviewer for Claude Code (Read, Grep, Glob)
@@ -55,7 +60,7 @@ era-mini-lite/
 │   ├── HANDOFF.md                 session handoff
 │   ├── BUG_REPORT.md              plain-language bug report
 │   └── BLUEPRINT_TQ.md            blank map for your own project
-├── tests/test_install.py          tests for the two installers
+├── tests/                         installer tests: test_install.py (ps1, sh), test_install_cmd.py (cmd)
 ├── _playground/                   code experiments (kept out of git)
 └── _scratch/                      markdown drafts (kept out of git)
 ```

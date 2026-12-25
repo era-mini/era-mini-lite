@@ -70,7 +70,7 @@ link_skill() {  # link_skill <tool folder> <skill>
   mkdir -p "$TARGET/$1/skills"
   if [ "$WINDOWS" = 1 ]; then
     MSYS2_ARG_CONV_EXCL='*' cmd /c mklink /J "$(cygpath -w "$link")" "$(cygpath -w "$real")" >/dev/null || {
-      say error "$rel could not be linked (run install.ps1 in PowerShell instead)"; FAILED=$((FAILED + 1)); return; }
+      say error "$rel could not be linked (run install.cmd instead)"; FAILED=$((FAILED + 1)); return; }
   else
     ln -s "../../skills/$2" "$link" || { say error "$rel could not be linked"; FAILED=$((FAILED + 1)); return; }
   fi

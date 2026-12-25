@@ -21,12 +21,16 @@ Map of the whole package, with the standard folder tree: [`BLUEPRINT_TQ_ERAMini_
 | `skills/surgeon-editor/` | Skill: edit exactly where needed, never rewrite a whole file. Has a checker script and tests. |
 | `skills/kiss-trimmer/` | Skill: trim long functions, deep nesting, duplicate and "just in case" code. |
 | `docs/vi/AGENTS.vi.md` | Vietnamese reference copy of the rules. The English `AGENTS.md` wins if they differ. |
-| `install.ps1`, `install.sh` | Installers for Windows and for macOS/Linux (section Install). Tests: `tests/test_install.py`. |
+| `install.cmd`, `install.ps1`, `install.sh` | Installers (section Install): `install.cmd` for Windows (plain cmd.exe, runs on a default Windows), `install.ps1` for Windows PowerShell when scripts are allowed, `install.sh` for macOS/Linux. Tests: `tests/test_install.py`, `tests/test_install_cmd.py`. |
+| `INSTALL_FOR_AI.md` | Steps for an AI asked to install Lite: where the package goes, dry run first, no protection switched off. Stays in the package. |
 | `BLUEPRINT_TQ_ERAMini_Lite.md` | Map of the package: folder tree, how the parts connect, a day with Lite. |
 
 The two skills are written in Vietnamese; the AI reads them fine, and their names and commands are in English.
 
 ## Quick start
+Let your AI install it: ask it to read [`INSTALL_FOR_AI.md`](INSTALL_FOR_AI.md) and follow it.
+Or do it yourself:
+
 1. **Install into your project** with the installer (next section). It copies the files and links the two skills.
 2. **Open the project in your AI tool.**
    - **Claude Code:** start it in the project root. `CLAUDE.md` contains `@AGENTS.md`, so the rules load automatically.
@@ -38,9 +42,16 @@ The two skills are written in Vietnamese; the AI reads them fine, and their name
 
 ## Install
 Unpack the package anywhere, then run the installer from the package folder with your project folder as the target.
-Try it first with `-WhatIf` (PowerShell) or `--dry-run` (bash): it prints what it would do and writes nothing.
+Try it first with `--dry-run` (`install.cmd`, `install.sh`) or `-WhatIf` (`install.ps1`): it prints what it would do and writes nothing.
 
-Windows (PowerShell):
+Windows: double-click `install.cmd` in the package folder and paste your project folder when it asks, or run it
+from a terminal opened in the package folder (in PowerShell, type `.\install.cmd`):
+```bat
+install.cmd --dry-run "D:\your-project"
+install.cmd "D:\your-project"
+```
+`install.cmd` is plain cmd.exe (no PowerShell), so it runs on a default Windows without changing any setting.
+If you already allow PowerShell scripts, `install.ps1` does the same job:
 ```powershell
 .\install.ps1 -Target ..\your-project
 ```
@@ -65,9 +76,10 @@ Good to know:
 - Upgrading from 0.1.0, where the skills were copied by hand: the installer leaves those copies alone and warns.
   Delete them yourself, then run it again. Your existing `AGENTS.md` is kept too: add the 1.0.0 rule changes
   listed in `CHANGELOG.md` by hand.
-- If Windows will not run the script, that is PowerShell's execution policy or Smart App Control at work. Follow
-  Microsoft's guide https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies
-  (for a zip you downloaded and trust, it describes `Unblock-File`). Do not turn these protections off; use the manual copy instead.
+- PowerShell says "running scripts is disabled on this system" for `install.ps1`: that is Windows' default execution
+  policy (`Restricted`), not a fault. Use `install.cmd` instead. Do not turn the protection off (no `Set-ExecutionPolicy`,
+  no `-ExecutionPolicy Bypass`). Background: https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies
+  If Smart App Control or your antivirus blocks a file, do not switch it off either; use the manual copy below.
 
 ### Manual copy (fallback)
 Copy only what the installer copies, and keep every file your project already has (never copy over it):
@@ -76,8 +88,20 @@ Copy only what the installer copies, and keep every file your project already ha
 - `LICENSE` and `NOTICE.md` into `docs/era-mini-lite/`;
 - `.gitignore` and `.gitattributes`: add their lines to yours by hand.
 
-Do not copy `README.md`, `CHANGELOG.md`, `BLUEPRINT_TQ_ERAMini_Lite.md`, the installers or `tests/`: they belong to the package.
-Then copy the skills to the folders your tools load (these are copies, so keep them in step yourself;
+Do not copy `README.md`, `INSTALL_FOR_AI.md`, `CHANGELOG.md`, `BLUEPRINT_TQ_ERAMini_Lite.md`, the installers or `tests/`: they belong to the package.
+Windows, by hand (commands you type yourself are not blocked by the execution policy):
+1. In File Explorer, copy the files and folders above into your project. When Windows asks about files with the
+   same name, choose **Skip these files**. One file from PowerShell, without overwriting:
+   `if (-not (Test-Path AGENTS.md)) { Copy-Item D:\era-mini-lite\AGENTS.md . }`
+2. Open PowerShell in your project folder and link the skills (skipped where something is already there):
+```powershell
+foreach ($s in 'surgeon-editor', 'kiss-trimmer') { foreach ($t in '.claude', '.agents') {
+  if (-not (Test-Path "$t\skills\$s")) {
+    New-Item -ItemType Directory -Force "$t\skills" | Out-Null
+    New-Item -ItemType Junction -Path "$t\skills\$s" -Value "$PWD\skills\$s" | Out-Null } } }
+```
+
+macOS / Linux: copy the skills to the folders your tools load (these are copies, so keep them in step yourself;
 skip a skill folder that already exists there):
 ```bash
 mkdir -p .claude/skills .agents/skills
@@ -85,9 +109,23 @@ cp -r skills/surgeon-editor skills/kiss-trimmer .claude/skills/
 cp -r skills/surgeon-editor skills/kiss-trimmer .agents/skills/
 ```
 
+## Where it installs
+- **Per project.** The installer writes only into the project folder you choose. It installs nothing for the whole
+  machine, writes nothing to drive `C:` (unless your project is there) and does not touch the settings of Claude Code, Codex or Antigravity
+  (`~/.claude`, `~/.codex`, `~/.gemini`). The AI follows the Lite rules only when you open that project folder.
+  For another project, run the installer once more for that project.
+- **The package folder** (for example `D:\ERA-Mini-Lite`) is only where the package is kept, to install again or upgrade.
+  The rules and skills are copied into each project.
+- **One or two of the three tools is fine.** Everything is installed and nothing fails; the part for a tool you do not
+  have just sits there. Example, Claude Code only: it reads `CLAUDE.md` and `.claude/skills/`, and `.agents/` is unused.
+  Install Codex or Antigravity later and it works right away, no reinstall needed.
+- **To remove it,** delete the files and folders Lite added to the project (the list is in the installer output).
+  Remove the skill links first (`.claude/skills/<skill>`, `.agents/skills/<skill>`; in cmd: `rmdir <link>`), then
+  `skills/` and the rest. Keep any file you have changed and still want. The installer changed nothing else on the machine.
+
 ## Requirements
 - Git, and one of Claude Code, Codex or Antigravity.
-- For the installer: Windows PowerShell 5.1 (built into Windows 10 and 11), or bash on macOS and Linux.
+- For the installer: nothing extra on Windows 10 and 11 (`install.cmd` uses cmd.exe; `install.ps1` needs Windows PowerShell 5.1 with scripts allowed), or bash on macOS and Linux.
 - Python 3.9+ is needed only for the `surgeon-editor` checker script (standard library only).
 - `pytest` is needed **only to run the tests** of `surgeon-editor`. Using the skills does not need it.
 
@@ -112,7 +150,7 @@ python -B -m unittest discover -s tests -v
 ## Results so far (internal check, 2026-12-24)
 These numbers come from building this package and were checked inside the ERA Mini project; they are not a promise.
 - `surgeon-editor`: 43 tests pass. Check it yourself with the test command above.
-- Installers: 11 tests pass on Windows 11 (PowerShell 5.1 and Git Bash, 2026-12-25). macOS and Linux: not tested yet.
+- Installers: 26 tests pass on Windows 11 (cmd.exe, PowerShell 5.1 and Git Bash, 2026-12-25). macOS and Linux: not tested yet.
 - The `reviewer` subagent, run on the draft rules, found 9 consistency issues, then 2 in the next round, before it gave
   `PASS_SCOPED` in round 3. You can repeat this kind of review on your own files with `.claude/agents/reviewer.md`.
 

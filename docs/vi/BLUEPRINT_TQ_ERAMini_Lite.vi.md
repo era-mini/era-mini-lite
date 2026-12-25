@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Gói | ERA Mini Lite — luật, khuôn và hai skill cho AI viết code có kỷ luật |
-| Phiên bản | 1.0.0 |
+| Phiên bản | 1.0.1 |
 | Trạng thái | PHÁT HÀNH |
 | Dùng với | Claude Code, Codex, Antigravity |
 | Giấy phép | MIT (`LICENSE`, ghi công ở `NOTICE.md`) |
@@ -24,6 +24,9 @@
 - **Phạm vi:** một file luật (`AGENTS.md`), danh sách việc, kho ý tạm, bốn khuôn, người kiểm chỉ đọc,
   hai skill và script cài tự tạo liên kết skill cho từng công cụ.
 - **Không có:** server, dịch vụ trả phí, gọi mạng, sửa cấu hình chung của máy.
+- **Cài vào đâu:** theo từng dự án, chỉ vào thư mục bạn chọn; không cài cho cả máy, không đổi cấu hình riêng của
+  các công cụ. Thư mục gói chỉ để cất gói cho lần cài lại và nâng cấp. Máy chỉ có 1 hoặc 2 trong 3 công cụ thì phần
+  của công cụ còn lại nằm yên. Chi tiết: mục "Cài vào đâu" trong `docs/vi/README.vi.md`.
 
 ## 2. Cây thư mục chuẩn
 Gói khi tải về:
@@ -32,15 +35,17 @@ era-mini-lite/
 ├── AGENTS.md                      luật dự án (AI nạp file này)
 ├── CLAUDE.md                      một dòng @AGENTS.md, để Claude Code nạp cùng bộ luật
 ├── README.md                      đọc đầu tiên
+├── INSTALL_FOR_AI.md              các bước cho AI khi được nhờ cài Lite (nằm lại trong gói)
 ├── BLUEPRINT_TQ_ERAMini_Lite.md   bản đồ này
 ├── CHANGELOG.md                   mỗi phiên bản đổi gì
 ├── LICENSE                        MIT
 ├── NOTICE.md                      tên và ghi công
 ├── TASKS.md                       danh sách việc: mỗi việc một dòng ô tick, cuối có mục Bàn giao
 ├── IDEA_INBOX.md                  ý tưởng, luật chưa chốt
-├── install.ps1                    script cài cho Windows (PowerShell)
+├── install.cmd                    script cài cho Windows (cmd.exe thuần, chạy được trên Windows mặc định)
+├── install.ps1                    script cài cho Windows PowerShell, khi đã cho chạy script
 ├── install.sh                     script cài cho macOS và Linux (bash)
-├── .gitattributes                 xuống dòng: LF toàn bộ
+├── .gitattributes                 xuống dòng: LF toàn bộ, riêng install.cmd là CRLF
 ├── .gitignore                     bí mật, nháp, code thử, liên kết skill
 ├── .claude/
 │   └── agents/reviewer.md         người kiểm chỉ đọc cho Claude Code (Read, Grep, Glob)
@@ -55,7 +60,7 @@ era-mini-lite/
 │   ├── HANDOFF.md                 bàn giao ca
 │   ├── BUG_REPORT.md              báo lỗi bình dân
 │   └── BLUEPRINT_TQ.md            bản đồ trống cho dự án của bạn
-├── tests/test_install.py          test cho hai script cài
+├── tests/                         test script cài: test_install.py (ps1, sh), test_install_cmd.py (cmd)
 ├── _playground/                   code thử (không vào git)
 └── _scratch/                      nháp markdown (không vào git)
 ```
