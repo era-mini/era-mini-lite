@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-26
+- `install.cmd`, `install.ps1`, `install.sh` refuse a target folder inside the package folder (before, `install.cmd` copied package files into the package). `install.cmd` still refuses the package folder itself; `install.ps1` and `install.sh` only make links there, as before.
+- `tests/test_install_cmd.py`: new cases for a project folder named `dự án (a&b)` (install, then run again), for `.gitignore` lines with `"`, `&`, `%`, `!`, `^` and `)`, and for a target inside the package. `tests/test_install.py`: the target-inside-the-package case for `install.ps1` and `install.sh`.
+- README (EN, VI) "To remove it": remove a skill link with `cmd /c rmdir <link>` on Windows or `rm <link>` on macOS and Linux; never `Remove-Item -Recurse` or `rmdir /s` on a link, which can delete the real files in `skills/`.
+- README (EN, VI): the package folder example is `D:\ERA-Mini-Lite` everywhere, as in `INSTALL_FOR_AI.md`.
+
 ## 1.0.1 — 2026-12-25
 - New `install.cmd`: installer in plain cmd.exe for Windows. A default Windows (PowerShell execution policy `Restricted`) refuses to run `install.ps1`; `install.cmd` runs there without turning any protection off. Same behaviour as `install.ps1`: never overwrites, keeps your `.gitignore`/`.gitattributes` and prints the missing lines, `--dry-run`, safe to run again, never deletes. Double-click it to be asked for the project folder. Tests in `tests/test_install_cmd.py`.
 - README: Windows uses `install.cmd` first; what "running scripts is disabled" means; manual copy for Windows (File Explorer, PowerShell commands typed by hand).

@@ -13,7 +13,8 @@ Helper map:
                         run install.cmd from the package folder pkg through cmd /c; returns
                         (returncode, output) with output decoded as UTF-8
 - InstallCmdTest        the cases; the package copy and every target live in folders whose
-                        names have a space and Vietnamese letters
+                        names have a space and Vietnamese letters; one case also uses a
+                        project folder named "dự án (a&b)"
 """
 import os
 import shutil
@@ -187,6 +188,41 @@ class InstallCmdTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("the target is the package folder itself", out)
         self.assertEqual(sorted(os.listdir(self.pkg)), before)
+
+    def test_never_installs_into_a_folder_inside_the_package(self):
+        inside = os.path.join(self.pkg, "templates")
+        before = sorted(os.listdir(inside))
+        code, out = run_cmd(self.pkg, [inside])
+        self.assertEqual(code, 1, out)
+        self.assertIn("the target is inside the package folder", out)
+        self.assertEqual(sorted(os.listdir(inside)), before)
+
+    def test_project_path_with_brackets_and_ampersand(self):
+        special = os.path.join(self.target, "dự án (a&b)")
+        os.makedirs(special)
+        self.addCleanup(remove_tree, special)
+        code, out = run_cmd(self.pkg, [special])
+        self.assertEqual(code, 0, out)
+        self.assertIn("Done.", out)
+        for rel in ("AGENTS.md", "CLAUDE.md", "skills/surgeon-editor/SKILL.md", "docs/era-mini-lite/LICENSE"):
+            self.assertTrue(os.path.isfile(os.path.join(special, rel)), rel)
+        for rel in LINKS:
+            self.assertTrue(os.path.isfile(os.path.join(special, rel, "SKILL.md")), rel)
+        code, out = run_cmd(self.pkg, [special])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.count("already linked"), len(LINKS), out)
+
+    def test_gitignore_lines_with_quotes_and_symbols(self):
+        with open(os.path.join(self.pkg, ".gitignore"), encoding="utf-8") as f:
+            needed = f.read()
+        odd = 'say "hi" & echo LEAKED\n"odd\n.env"\n) & echo LEAKED\n%PATH%\n!x!\n^&\n" == "\n'
+        self.write(".gitignore", odd + needed)
+        self.write(".gitattributes", "*.md text\n")
+        out = self.install()
+        self.assertIn(".gitignore (has every line it needs)", out)
+        self.assertIn(".gitattributes already exists and was not changed", out)
+        self.assertNotIn("LEAKED", out)
+        self.assertEqual(self.read(".gitignore"), odd + needed)
 
     def test_missing_target_and_unknown_option_fail(self):
         code, out = run_cmd(self.pkg, [os.path.join(self.target, "không có")])

@@ -23,6 +23,9 @@ done
 SOURCE=$(cd "$(dirname "$0")" && pwd -P)
 [ -d "$TARGET" ] || { echo "Target folder not found: $TARGET" >&2; exit 1; }
 TARGET=$(cd "$TARGET" && pwd -P)
+case "$TARGET" in "$SOURCE"/*)
+  echo "The target is inside the package folder; give your project folder instead." >&2; exit 1 ;;
+esac
 WARNINGS=0
 FAILED=0
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; *) WINDOWS=0 ;; esac

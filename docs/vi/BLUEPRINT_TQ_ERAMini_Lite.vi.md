@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Gói | ERA Mini Lite — luật, khuôn và hai skill cho AI viết code có kỷ luật |
-| Phiên bản | 1.0.1 |
+| Phiên bản | 1.0.2 |
 | Trạng thái | PHÁT HÀNH |
 | Dùng với | Claude Code, Codex, Antigravity |
 | Giấy phép | MIT (`LICENSE`, ghi công ở `NOTICE.md`) |

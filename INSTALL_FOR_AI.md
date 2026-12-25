@@ -19,7 +19,7 @@ Default place (no spaces in the path, so no path trouble):
 - Use a drive only if it is a local disk you can write to (not a CD/DVD drive or a card reader with no card).
 - That folder already exists and holds another version, or other files: do not overwrite or mix them.
   Tell the user what is there and ask what to do.
-- The release zip usually holds one top folder (for example `era-mini-lite-1.0.1/`). Make sure the files end up
+- The release zip usually holds one top folder (for example `era-mini-lite-1.0.2/`). Make sure the files end up
   directly in the package folder, not one level deeper. On Windows, `tar -xf <zip> -C <folder>` unpacks a zip
   without PowerShell scripts.
 
@@ -69,7 +69,7 @@ Gói là thư mục đã giải nén, có `install.cmd`, `install.ps1`, `install
 
 - Chỉ dùng ổ là đĩa trong máy ghi được (không phải ổ CD/DVD hay khe thẻ nhớ trống).
 - Thư mục đó đã có bản khác hoặc file khác: không ghi đè, không trộn. Báo người dùng có gì ở đó và hỏi làm sao.
-- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.1/`). Đảm bảo các file nằm
+- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.2/`). Đảm bảo các file nằm
   thẳng trong thư mục gói, không lồng thêm một cấp. Trên Windows, `tar -xf <zip> -C <thư mục>` giải nén zip
   mà không cần script PowerShell.
 

@@ -89,7 +89,7 @@ Không chép `README.md`, `INSTALL_FOR_AI.md`, `CHANGELOG.md`, `BLUEPRINT_TQ_ERA
 Windows, làm tay (lệnh bạn tự gõ không bị chính sách thực thi chặn):
 1. Trong File Explorer, chép các file và thư mục ở trên vào dự án. Windows hỏi về file trùng tên thì chọn
    **Skip these files** (Bỏ qua các tệp này). Chép một file bằng PowerShell mà không ghi đè:
-   `if (-not (Test-Path AGENTS.md)) { Copy-Item D:\era-mini-lite\AGENTS.md . }`
+   `if (-not (Test-Path AGENTS.md)) { Copy-Item D:\ERA-Mini-Lite\AGENTS.md . }`
 2. Mở PowerShell ở thư mục dự án rồi liên kết skill (chỗ nào đã có thì bỏ qua):
 ```powershell
 foreach ($s in 'surgeon-editor', 'kiss-trimmer') { foreach ($t in '.claude', '.agents') {
@@ -116,8 +116,9 @@ cp -r skills/surgeon-editor skills/kiss-trimmer .agents/skills/
   Ví dụ chỉ có Claude Code: nó đọc `CLAUDE.md` và `.claude/skills/`, còn `.agents/` nằm yên. Sau này cài thêm
   Codex hay Antigravity thì dùng được ngay, không cần cài lại.
 - **Muốn gỡ** thì xóa các file và thư mục Lite đã thêm vào dự án (danh sách có trong output của script cài).
-  Gỡ liên kết skill trước (`.claude/skills/<skill>`, `.agents/skills/<skill>`; trong cmd: `rmdir <liên kết>`), rồi mới
-  xóa `skills/` và phần còn lại. Giữ lại file nào bạn đã sửa và còn cần. Script cài không thay đổi gì khác trên máy.
+  Gỡ liên kết skill trước (`.claude/skills/<skill>`, `.agents/skills/<skill>`), rồi mới xóa `skills/` và phần còn lại.
+  Windows: `cmd /c rmdir <liên kết>` chỉ gỡ liên kết. Đừng dùng `Remove-Item -Recurse` hay `rmdir /s` trên liên kết:
+  chúng có thể xóa luôn file thật trong `skills/`. macOS, Linux: `rm <liên kết>` (không `-r`, không có `/` ở cuối). Giữ lại file nào bạn đã sửa và còn cần. Script cài không thay đổi gì khác trên máy.
 
 ## Cần cài gì
 - Git và một trong ba: Claude Code, Codex, Antigravity.

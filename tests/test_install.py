@@ -158,6 +158,14 @@ class InstallerCases:
         self.assertEqual(os.listdir(self.target), [])
         self.assertIn("would", out)
 
+    def test_never_installs_into_a_folder_inside_the_package(self):
+        inside = os.path.join(PACKAGE, "templates")
+        before = sorted(os.listdir(inside))
+        result = type(self).runner(inside, False)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("inside the package folder", result.stdout + result.stderr)
+        self.assertEqual(sorted(os.listdir(inside)), before)
+
 
 @unittest.skipUnless(os.name == "nt" and POWERSHELL, "install.ps1 needs Windows PowerShell")
 class PowerShellInstallTest(InstallerCases, unittest.TestCase):

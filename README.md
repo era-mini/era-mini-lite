@@ -92,7 +92,7 @@ Do not copy `README.md`, `INSTALL_FOR_AI.md`, `CHANGELOG.md`, `BLUEPRINT_TQ_ERAM
 Windows, by hand (commands you type yourself are not blocked by the execution policy):
 1. In File Explorer, copy the files and folders above into your project. When Windows asks about files with the
    same name, choose **Skip these files**. One file from PowerShell, without overwriting:
-   `if (-not (Test-Path AGENTS.md)) { Copy-Item D:\era-mini-lite\AGENTS.md . }`
+   `if (-not (Test-Path AGENTS.md)) { Copy-Item D:\ERA-Mini-Lite\AGENTS.md . }`
 2. Open PowerShell in your project folder and link the skills (skipped where something is already there):
 ```powershell
 foreach ($s in 'surgeon-editor', 'kiss-trimmer') { foreach ($t in '.claude', '.agents') {
@@ -120,8 +120,9 @@ cp -r skills/surgeon-editor skills/kiss-trimmer .agents/skills/
   have just sits there. Example, Claude Code only: it reads `CLAUDE.md` and `.claude/skills/`, and `.agents/` is unused.
   Install Codex or Antigravity later and it works right away, no reinstall needed.
 - **To remove it,** delete the files and folders Lite added to the project (the list is in the installer output).
-  Remove the skill links first (`.claude/skills/<skill>`, `.agents/skills/<skill>`; in cmd: `rmdir <link>`), then
-  `skills/` and the rest. Keep any file you have changed and still want. The installer changed nothing else on the machine.
+  Remove the skill links first (`.claude/skills/<skill>`, `.agents/skills/<skill>`), then `skills/` and the rest.
+  Windows: `cmd /c rmdir <link>` removes only the link. Do not use `Remove-Item -Recurse` or `rmdir /s` on a link:
+  they can delete the real files in `skills/`. macOS, Linux: `rm <link>` (no `-r`, no `/` at the end). Keep any file you have changed and still want. The installer changed nothing else on the machine.
 
 ## Requirements
 - Git, and one of Claude Code, Codex or Antigravity.

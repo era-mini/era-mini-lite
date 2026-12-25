@@ -48,6 +48,8 @@ if not defined TARGET goto usage
 :have_target
 for %%I in ("%TARGET%\.") do set "TARGET=%%~fI"
 if not exist "%TARGET%\" (call :say error "target folder not found: %TARGET%" & set "RC=1" & goto finish)
+rem The package folder itself is refused here. install.ps1 and install.sh only make links there
+rem (a developer case); a cmd user who double-clicks almost always meant a project folder.
 if /i "%TARGET%"=="%SOURCE%" (call :say error "the target is the package folder itself; give your project folder instead" & set "RC=1" & goto finish)
 
 rem SLEN = length of "<package folder>\", to turn full paths into package paths.
@@ -56,6 +58,12 @@ setlocal EnableDelayedExpansion
 set "N=0"
 for /l %%N in (0,1,1000) do if not "!S:~%%N,1!"=="" set /a "N=%%N+1"
 for %%L in (!N!) do endlocal & set "SLEN=%%L"
+
+rem A folder inside the package would get package files copied into the package.
+set "INSIDE="
+setlocal EnableDelayedExpansion
+if /i "!TARGET:~0,%SLEN%!"=="!S!" (endlocal & set "INSIDE=1") else endlocal
+if defined INSIDE (call :say error "the target is inside the package folder; give your project folder instead" & set "RC=1" & goto finish)
 
 if "%DRY%"=="1" echo Dry run: nothing will be written.
 set "MSG=ERA Mini Lite -> %TARGET%"

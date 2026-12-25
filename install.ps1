@@ -91,6 +91,9 @@ function Add-SkillLink([string]$Tool, [string]$Name) {
 if (-not (Test-Path -LiteralPath $Target -PathType Container)) { throw "Target folder not found: $Target" }
 $Target = (Resolve-Path -LiteralPath $Target).ProviderPath
 $sameFolder = (Get-FullPath $Target) -ieq (Get-FullPath $Source)
+if ((Get-FullPath $Target).StartsWith((Get-FullPath $Source) + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'The target is inside the package folder; give your project folder instead.'
+}
 if ($Dry) { Write-Output 'Dry run: nothing will be written.' }
 Write-Output "ERA Mini Lite -> $Target"
 
