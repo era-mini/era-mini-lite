@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 — 2026-12-26
+- `install.cmd`, `install.ps1`: the "target is inside the package folder" check follows junctions and symlinks first, so a link that points into the package (or a folder below such a link) is refused too. `install.sh` already did this (`pwd -P`); now a test shows it.
+- `install.cmd`, `install.sh`: the check also works when the package sits at the root of a drive (`D:\`) or at `/`. `install.cmd` run from a drive root now copies the skills too (before, it skipped them).
+- Tests: links into the package and a package at a drive root (Windows `subst`) for all three installers; `install.sh` check with `/` as the package. The `install.ps1`/`install.sh` case that tries a folder inside the package now runs on a copy of the package, not on the package itself.
+
 ## 1.0.2 — 2026-12-26
 - `install.cmd`, `install.ps1`, `install.sh` refuse a target folder inside the package folder (before, `install.cmd` copied package files into the package). `install.cmd` still refuses the package folder itself; `install.ps1` and `install.sh` only make links there, as before.
 - `tests/test_install_cmd.py`: new cases for a project folder named `dự án (a&b)` (install, then run again), for `.gitignore` lines with `"`, `&`, `%`, `!`, `^` and `)`, and for a target inside the package. `tests/test_install.py`: the target-inside-the-package case for `install.ps1` and `install.sh`.

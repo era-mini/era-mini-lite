@@ -9,9 +9,13 @@ Helper map:
 - is_junction(path)     True for a directory junction or symlink
 - remove_tree(path)     remove links first (cmd /c rmdir), then the folder
 - copy_package(dest)    copy the package (no links, caches or tests) into dest
+- subst_drive(case, folder)
+                        a free drive letter mapped to folder with subst, unmapped when the case ends
 - run_cmd(pkg, args, stdin)
                         run install.cmd from the package folder pkg through cmd /c; returns
                         (returncode, output) with output decoded as UTF-8
+- InstallCmdTest.junction(name, real)
+                        junction in the test root folder, removed with cmd /c rmdir when the case ends
 - InstallCmdTest        the cases; the package copy and every target live in folders whose
                         names have a space and Vietnamese letters; one case also uses a
                         project folder named "dự án (a&b)"
@@ -50,6 +54,17 @@ def copy_package(dest):
             drop.add("skills")
         return [n for n in names if n in drop]
     shutil.copytree(PACKAGE, dest, ignore=skip)
+
+
+def subst_drive(case, folder):
+    if not shutil.which("subst"):
+        case.skipTest("needs subst")
+    for letter in "QRTUVWYPONMLKJ":
+        drive = letter + ":"
+        if not os.path.exists(drive + "\\") and subprocess.run(["subst", drive, folder]).returncode == 0:
+            case.addCleanup(subprocess.run, ["subst", drive, "/d"])
+            return drive
+    case.skipTest("no free drive letter")
 
 
 def run_cmd(pkg, args, stdin=""):
@@ -196,6 +211,36 @@ class InstallCmdTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("the target is inside the package folder", out)
         self.assertEqual(sorted(os.listdir(inside)), before)
+
+    def junction(self, name, real):
+        link = os.path.join(self.root, name)
+        subprocess.run(["cmd", "/c", "mklink", "/J", link, real], check=True, capture_output=True)
+        self.addCleanup(subprocess.run, ["cmd", "/c", "rmdir", link], check=True)
+        return link
+
+    def test_never_installs_through_a_junction_into_the_package(self):
+        inside = os.path.join(self.pkg, "templates")
+        before, top = sorted(os.listdir(inside)), sorted(os.listdir(self.pkg))
+        for target, words in ((self.junction("nối mẫu", inside), "inside the package folder"),
+                              (os.path.join(self.junction("nối gói", self.pkg), "skills"), "inside the package folder"),
+                              (os.path.join(self.root, "NỐI GÓI", "templates"), "inside the package folder"),
+                              (self.junction("gói (a&b)", self.pkg), "the package folder itself")):
+            code, out = run_cmd(self.pkg, [target])
+            self.assertEqual(code, 1, out)
+            self.assertIn("the target is " + words, out)
+        self.assertEqual(sorted(os.listdir(inside)), before)
+        self.assertEqual(sorted(os.listdir(self.pkg)), top)
+
+    def test_package_at_a_drive_root(self):
+        drive = subst_drive(self, self.pkg) + "\\"
+        code, out = run_cmd(drive, [drive + "templates"])
+        self.assertEqual(code, 1, out)
+        self.assertIn("the target is inside the package folder", out)
+        code, out = run_cmd(drive, [self.target])
+        self.assertEqual(code, 0, out)
+        for rel in ("AGENTS.md", "skills/surgeon-editor/SKILL.md", "skills/surgeon-editor/scripts/SK005_overwrite_detector.py"):
+            self.assertTrue(os.path.isfile(self.path(rel)), rel)
+        self.assertEqual(out.count("linked   "), len(LINKS), out)
 
     def test_project_path_with_brackets_and_ampersand(self):
         special = os.path.join(self.target, "dự án (a&b)")

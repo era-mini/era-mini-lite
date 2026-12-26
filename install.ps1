@@ -40,6 +40,30 @@ function Get-FullPath([string]$Path) {
     return [IO.Path]::GetFullPath($p).TrimEnd('\')
 }
 
+function Get-RealPath([string]$Path) {
+    # Follow every junction or symlink in the path (32 at most), so a link into the package is seen.
+    $full = [IO.Path]::GetFullPath(($Path -replace '^\\\\\?\\', ''))
+    for ($hop = 0; $hop -lt 32; $hop++) {
+        $next = $null
+        $probe = $full
+        while ($probe -and -not $next) {
+            $item = Get-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+            $to = $null
+            if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { $to = @($item.Target)[0] }
+            if ($to) {
+                $to = $to -replace '^\\\\\?\\', ''
+                if (-not [IO.Path]::IsPathRooted($to)) { $to = Join-Path (Split-Path -Parent $probe) $to }
+                $rest = $full.Substring($probe.TrimEnd('\').Length).TrimStart('\')
+                $next = [IO.Path]::GetFullPath([IO.Path]::Combine($to, $rest))
+            }
+            $probe = [IO.Path]::GetDirectoryName($probe)
+        }
+        if (-not $next) { break }
+        $full = $next
+    }
+    return $full.TrimEnd('\')
+}
+
 function Add-ParentFolder([string]$Path) {
     $dir = Split-Path -Parent $Path
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -90,8 +114,10 @@ function Add-SkillLink([string]$Tool, [string]$Name) {
 
 if (-not (Test-Path -LiteralPath $Target -PathType Container)) { throw "Target folder not found: $Target" }
 $Target = (Resolve-Path -LiteralPath $Target).ProviderPath
-$sameFolder = (Get-FullPath $Target) -ieq (Get-FullPath $Source)
-if ((Get-FullPath $Target).StartsWith((Get-FullPath $Source) + '\', [StringComparison]::OrdinalIgnoreCase)) {
+$realTarget = Get-RealPath $Target
+$realSource = Get-RealPath $Source
+$sameFolder = $realTarget -ieq $realSource
+if ($realTarget.StartsWith($realSource + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'The target is inside the package folder; give your project folder instead.'
 }
 if ($Dry) { Write-Output 'Dry run: nothing will be written.' }

@@ -7,8 +7,16 @@ Helper map:
 - LINKS                   the four links each installer must make
 - is_link(path)           True for a symlink or a Windows junction
 - remove_tree(path)       remove links first (cmd /c rmdir on Windows), then the folder
+- copy_package(dest)      copy the package (no links, caches or tests) into dest
+- make_link(case, link, real)
+                          junction (Windows) or symlink to real, removed when the case ends
+- subst_drive(case, folder)
+                          a free drive letter mapped to folder with subst, unmapped when the case ends
+- run_ps1 / run_sh(target, dry, pkg)
+                          run the installer of the package folder pkg (default: PACKAGE)
 - find_bash()             bash of Git for Windows first (not the WSL one in System32), else bash on PATH
-- InstallerCases          shared cases (target folder name has a space); subclasses set runner(target, dry)
+- InstallerCases          shared cases (target folder name has a space); subclasses set runner(target, dry, pkg);
+                          the cases that try to install into the package use a copy of it (self.pkg)
 - PowerShellInstallTest   runs install.ps1 (Windows only)
 - BashInstallTest         runs install.sh (needs bash)
 - CrossInstallerTest      links made by one installer are accepted by the other (Windows)
@@ -66,16 +74,46 @@ def remove_tree(path):
     shutil.rmtree(path)
 
 
-def run_ps1(target, dry=False):
+def copy_package(dest):
+    def skip(folder, names):
+        drop = {"__pycache__", ".pytest_cache", "tests"}
+        if os.path.basename(folder) in (".claude", ".agents"):
+            drop.add("skills")
+        return [n for n in names if n in drop]
+    shutil.copytree(PACKAGE, dest, ignore=skip)
+
+
+def make_link(case, link, real):
+    if os.name == "nt":
+        subprocess.run(["cmd", "/c", "mklink", "/J", link, real], check=True, capture_output=True)
+        case.addCleanup(subprocess.run, ["cmd", "/c", "rmdir", link], check=True)
+    else:
+        os.symlink(real, link)
+        case.addCleanup(os.unlink, link)
+    return link
+
+
+def subst_drive(case, folder):
+    if not shutil.which("subst"):
+        case.skipTest("needs subst")
+    for letter in "QRTUVWYPONMLKJ":
+        drive = letter + ":"
+        if not os.path.exists(drive + "\\") and subprocess.run(["subst", drive, folder]).returncode == 0:
+            case.addCleanup(subprocess.run, ["subst", drive, "/d"])
+            return drive
+    case.skipTest("no free drive letter")
+
+
+def run_ps1(target, dry=False, pkg=PACKAGE):
     cmd = [POWERSHELL, "-NoProfile", "-NonInteractive", "-File",
-           os.path.join(PACKAGE, "install.ps1"), "-Target", target]
+           os.path.join(pkg, "install.ps1"), "-Target", target]
     if dry:
         cmd.append("-WhatIf")
     return subprocess.run(cmd, capture_output=True, text=True, timeout=120)
 
 
-def run_sh(target, dry=False):
-    cmd = [BASH, os.path.join(PACKAGE, "install.sh").replace("\\", "/")]
+def run_sh(target, dry=False, pkg=PACKAGE):
+    cmd = [BASH, os.path.join(pkg, "install.sh").replace("\\", "/")]
     if dry:
         cmd.append("--dry-run")
     cmd.append(target.replace("\\", "/"))
@@ -84,6 +122,16 @@ def run_sh(target, dry=False):
 
 class InstallerCases:
     runner = None
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tempfile.mkdtemp(prefix="lite pkg ")
+        cls.pkg = os.path.join(cls.root, "package")
+        copy_package(cls.pkg)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.root)
 
     def setUp(self):
         self.target = tempfile.mkdtemp(prefix="lite install ")
@@ -158,13 +206,32 @@ class InstallerCases:
         self.assertEqual(os.listdir(self.target), [])
         self.assertIn("would", out)
 
-    def test_never_installs_into_a_folder_inside_the_package(self):
-        inside = os.path.join(PACKAGE, "templates")
-        before = sorted(os.listdir(inside))
-        result = type(self).runner(inside, False)
+    def assert_refused(self, target, pkg=None):
+        result = type(self).runner(target, False, pkg or self.pkg)
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("inside the package folder", result.stdout + result.stderr)
+
+    def test_never_installs_into_a_folder_inside_the_package(self):
+        inside = os.path.join(self.pkg, "templates")
+        before = sorted(os.listdir(inside))
+        self.assert_refused(inside)
         self.assertEqual(sorted(os.listdir(inside)), before)
+
+    def test_never_installs_through_a_link_into_the_package(self):
+        inside = os.path.join(self.pkg, "templates")
+        before = sorted(os.listdir(inside))
+        self.assert_refused(make_link(self, os.path.join(self.root, "nối mẫu"), inside))
+        whole = make_link(self, os.path.join(self.root, "nối gói (a&b)"), self.pkg)
+        self.assert_refused(os.path.join(whole, "skills"))
+        self.assertEqual(sorted(os.listdir(inside)), before)
+        self.assertFalse(os.path.exists(os.path.join(self.pkg, "skills", "AGENTS.md")))
+
+    @unittest.skipUnless(os.name == "nt", "subst is for Windows")
+    def test_package_at_a_drive_root(self):
+        drive = subst_drive(self, self.pkg)
+        before = sorted(os.listdir(os.path.join(self.pkg, "templates")))
+        self.assert_refused(drive + "\\templates", drive + "\\")
+        self.assertEqual(sorted(os.listdir(os.path.join(self.pkg, "templates"))), before)
 
 
 @unittest.skipUnless(os.name == "nt" and POWERSHELL, "install.ps1 needs Windows PowerShell")
@@ -175,6 +242,15 @@ class PowerShellInstallTest(InstallerCases, unittest.TestCase):
 @unittest.skipUnless(BASH, "install.sh needs bash")
 class BashInstallTest(InstallerCases, unittest.TestCase):
     runner = staticmethod(run_sh)
+
+    def test_inside_check_when_the_package_is_the_root_folder(self):
+        script = ('eval "$(sed -n \'/^inside_package()/,/^}/p\' "$0")"; for pair in "$@"; do '
+                  'inside_package ${pair% *} ${pair#* } && echo "$pair in" || echo "$pair out"; done')
+        pairs = ["/home/me /", "/ /", "/x/y /x", "/xy /x", "/x /x"]
+        result = subprocess.run([BASH, "-c", script, os.path.join(PACKAGE, "install.sh").replace("\\", "/")] + pairs,
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout.splitlines(),
+                         ["/home/me / in", "/ / out", "/x/y /x in", "/xy /x out", "/x /x out"], result.stderr)
 
 
 @unittest.skipUnless(os.name == "nt" and POWERSHELL and BASH, "needs Windows PowerShell and bash")

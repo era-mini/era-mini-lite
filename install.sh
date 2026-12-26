@@ -22,10 +22,16 @@ done
 
 SOURCE=$(cd "$(dirname "$0")" && pwd -P)
 [ -d "$TARGET" ] || { echo "Target folder not found: $TARGET" >&2; exit 1; }
-TARGET=$(cd "$TARGET" && pwd -P)
-case "$TARGET" in "$SOURCE"/*)
-  echo "The target is inside the package folder; give your project folder instead." >&2; exit 1 ;;
-esac
+TARGET=$(cd "$TARGET" && pwd -P)   # pwd -P follows symlinks (and junctions in Git Bash)
+
+inside_package() {  # inside_package <folder> <package folder>: true when the folder is below it
+  base=${2%/}   # "" when the package is /, so "$base"/* still means "below it"
+  case "$1" in "$base"/*) [ "$1" != "$2" ] ;; *) return 1 ;; esac
+}
+
+if inside_package "$TARGET" "$SOURCE"; then
+  echo "The target is inside the package folder; give your project folder instead." >&2; exit 1
+fi
 WARNINGS=0
 FAILED=0
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; *) WINDOWS=0 ;; esac

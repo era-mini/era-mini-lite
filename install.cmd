@@ -48,22 +48,26 @@ if not defined TARGET goto usage
 :have_target
 for %%I in ("%TARGET%\.") do set "TARGET=%%~fI"
 if not exist "%TARGET%\" (call :say error "target folder not found: %TARGET%" & set "RC=1" & goto finish)
+rem Both folders are compared by their real paths: junctions and symlinks in them are followed.
+set "IN=%SOURCE%"
+call :realpath
+set "BASE=%REAL%"
+set "IN=%TARGET%"
+call :realpath
+set "IN=%REAL%"
+call :under
 rem The package folder itself is refused here. install.ps1 and install.sh only make links there
 rem (a developer case); a cmd user who double-clicks almost always meant a project folder.
-if /i "%TARGET%"=="%SOURCE%" (call :say error "the target is the package folder itself; give your project folder instead" & set "RC=1" & goto finish)
-
-rem SLEN = length of "<package folder>\", to turn full paths into package paths.
-set "S=%SOURCE%\"
-setlocal EnableDelayedExpansion
-set "N=0"
-for /l %%N in (0,1,1000) do if not "!S:~%%N,1!"=="" set /a "N=%%N+1"
-for %%L in (!N!) do endlocal & set "SLEN=%%L"
-
+if "%HIT%"=="same" (call :say error "the target is the package folder itself; give your project folder instead" & set "RC=1" & goto finish)
 rem A folder inside the package would get package files copied into the package.
-set "INSIDE="
-setlocal EnableDelayedExpansion
-if /i "!TARGET:~0,%SLEN%!"=="!S!" (endlocal & set "INSIDE=1") else endlocal
-if defined INSIDE (call :say error "the target is inside the package folder; give your project folder instead" & set "RC=1" & goto finish)
+if "%HIT%"=="inside" (call :say error "the target is inside the package folder; give your project folder instead" & set "RC=1" & goto finish)
+
+rem SLEN = length of "<package folder>\", to turn full paths into package paths
+rem (at a drive root such as D:\ the folder already ends with "\").
+set "S=%SOURCE%\"
+if "%SOURCE:~-1%"=="\" set "S=%SOURCE%"
+call :length S
+set "SLEN=%LEN%"
 
 if "%DRY%"=="1" echo Dry run: nothing will be written.
 set "MSG=ERA Mini Lite -> %TARGET%"
@@ -71,7 +75,7 @@ call :show
 
 for %%R in (AGENTS.md CLAUDE.md TASKS.md IDEA_INBOX.md .claude\agents\reviewer.md docs\CODEX_REVIEW.md docs\vi\AGENTS.vi.md _playground\.gitkeep _scratch\.gitkeep) do call :copy "%%R" "%%R"
 for %%T in ("%SOURCE%\templates\*.md") do call :copy "templates\%%~nxT" "templates\%%~nxT"
-for /f "delims=" %%F in ('dir /s /b /a-d /on "%SOURCE%\skills"') do call :skillfile "%%F"
+for /f "delims=" %%F in ('dir /s /b /a-d /on "%S%skills"') do call :skillfile "%%F"
 call :copy LICENSE docs\era-mini-lite\LICENSE
 call :copy NOTICE.md docs\era-mini-lite\NOTICE.md
 call :merge .gitignore
@@ -101,6 +105,55 @@ if defined OLDCP chcp %OLDCP% >nul 2>&1
 endlocal & exit /b %RC%
 
 rem ---- helpers ----------------------------------------------------------------
+:length
+rem length <variable name>: LEN = length of its value
+setlocal EnableDelayedExpansion
+set "V=!%~1!"
+set "N=0"
+for /l %%N in (0,1,1000) do if not "!V:~%%N,1!"=="" set /a "N=%%N+1"
+for %%L in (!N!) do endlocal & set "LEN=%%L"
+goto :eof
+
+:under
+rem under: HIT=same when the full path IN is BASE, HIT=inside when IN is below BASE
+set "HIT="
+if /i "%IN%"=="%BASE%" (set "HIT=same" & goto :eof)
+set "B=%BASE%\"
+if "%BASE:~-1%"=="\" set "B=%BASE%"
+call :length B
+setlocal EnableDelayedExpansion
+if /i "!IN:~0,%LEN%!"=="!B!" (endlocal & set "HIT=inside") else endlocal
+goto :eof
+
+:realpath
+rem realpath: REAL = the full path IN with every junction or symlink in it followed (32 at most)
+set "REAL=%IN%"
+set "HOPS=0"
+:real_again
+set "P=%REAL%"
+set "REST="
+:real_up
+set "ATTR="
+for %%A in ("%P%") do set "ATTR=%%~aA"
+if defined ATTR if not "%ATTR:l=%"=="%ATTR%" goto real_link
+for %%I in ("%P%\..") do set "UP=%%~fI"
+if /i "%UP%"=="%P%" goto :eof
+for %%I in ("%P%") do set "REST=\%%~nxI%REST%"
+set "P=%UP%"
+goto real_up
+:real_link
+for %%I in ("%P%") do (set "NAME=%%~nxI" & set "PARENT=%%~dpI")
+set "NOW="
+rem A link line of dir is "<date> <time> <JUNCTION> name [target]" (findstr would miss non-English names).
+for /f "tokens=1* delims=>" %%A in ('dir /a:l "%PARENT%" 2^>nul') do for /f "tokens=1,2 delims=[]" %%C in ("%%B") do for /f "tokens=*" %%E in ("%%C") do if /i "%%E"=="%NAME% " set "NOW=%%D"
+if not defined NOW goto :eof
+if "%NOW:~0,4%"=="\??\" set "NOW=%NOW:~4%"
+if not "%NOW:~1,1%"==":" if not "%NOW:~0,2%"=="\\" set "NOW=%PARENT%%NOW%"
+for %%I in ("%NOW%%REST%") do set "REAL=%%~fI"
+set /a HOPS+=1
+if %HOPS% lss 32 goto real_again
+goto :eof
+
 :skillfile
 rem skillfile <full path of a file under skills\>
 set "FULL=%~1"
