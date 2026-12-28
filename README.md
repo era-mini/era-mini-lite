@@ -67,6 +67,8 @@ What it does:
 - Links `.claude/skills/<skill>` (Claude Code) and `.agents/skills/<skill>` (Codex, Antigravity) to the one real copy
   in `skills/<skill>`: junctions on Windows (no admin rights needed), relative symlinks on macOS and Linux.
   Edit a skill once and every tool sees the change.
+- Writes what it copied, with a SHA-256 per file, to `docs/era-mini-lite/installed.sha256`, so it can be removed
+  cleanly later (see "To remove it" below).
 - Never deletes anything, needs no network, changes no machine-wide settings. Running it again is safe.
 
 Good to know:
@@ -119,10 +121,17 @@ cp -r skills/surgeon-editor skills/kiss-trimmer .agents/skills/
 - **One or two of the three tools is fine.** Everything is installed and nothing fails; the part for a tool you do not
   have just sits there. Example, Claude Code only: it reads `CLAUDE.md` and `.claude/skills/`, and `.agents/` is unused.
   Install Codex or Antigravity later and it works right away, no reinstall needed.
-- **To remove it,** delete the files and folders Lite added to the project (the list is in the installer output).
-  Remove the skill links first (`.claude/skills/<skill>`, `.agents/skills/<skill>`), then `skills/` and the rest.
-  Windows: `cmd /c rmdir <link>` removes only the link. Do not use `Remove-Item -Recurse` or `rmdir /s` on a link:
-  they can delete the real files in `skills/`. macOS, Linux: `rm <link>` (no `-r`, no `/` at the end). Keep any file you have changed and still want. The installer changed nothing else on the machine.
+- **To remove it,** on Windows double-click `Go_ERA_Mini_Lite.cmd` in the package folder, give the project folder,
+  read the list and type `Y`. Or run `install.cmd --uninstall "D:\your-project"` (shows the list), then the same with
+  `--apply`; `install.ps1 -Uninstall [-Apply]` and `bash install.sh --uninstall [--apply]` do the same.
+  The installer writes what it copied, with a SHA-256 for each file, to `docs/era-mini-lite/installed.sha256`. Removing
+  deletes only those files while they are unchanged, and the skill links while they still point to `skills/` in that
+  project, then the folders left empty. A file you changed is kept and listed (the record stays, so you can run it again
+  later). It never goes into a link (junction or symlink). The installer changed nothing else on the machine.
+- **Installed before the record existed** (no `docs/era-mini-lite/installed.sha256`): removing says so and deletes nothing.
+  Delete the files Lite added by hand: the skill links first (`.claude/skills/<skill>`, `.agents/skills/<skill>`), then
+  `skills/` and the rest. Windows: `cmd /c rmdir <link>` removes only the link. Do not use `Remove-Item -Recurse` or
+  `rmdir /s` on a link: they can delete the real files in `skills/`. macOS, Linux: `rm <link>` (no `-r`, no `/` at the end).
 
 ## Requirements
 - Git, and one of Claude Code, Codex or Antigravity.

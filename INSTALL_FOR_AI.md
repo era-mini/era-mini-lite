@@ -19,7 +19,7 @@ Default place (no spaces in the path, so no path trouble):
 - Use a drive only if it is a local disk you can write to (not a CD/DVD drive or a card reader with no card).
 - That folder already exists and holds another version, or other files: do not overwrite or mix them.
   Tell the user what is there and ask what to do.
-- The release zip usually holds one top folder (for example `era-mini-lite-1.0.3/`). Make sure the files end up
+- The release zip usually holds one top folder (for example `era-mini-lite-1.0.4/`). Make sure the files end up
   directly in the package folder, not one level deeper. On Windows, `tar -xf <zip> -C <folder>` unpacks a zip
   without PowerShell scripts.
 
@@ -49,6 +49,17 @@ Ask for the project folder. Default: the folder that is open now. Never install 
   (`AGENTS.md` section 5, Rule 2).
 - Report the package folder, the project folder, and any `warning` or `error` lines from the installer.
 
+## 6. Remove it later
+- Windows: the user can double-click `Go_ERA_Mini_Lite.cmd`. For you: `install.cmd --uninstall "<project folder>"`,
+  show the list, then `install.cmd --uninstall --apply "<project folder>"` only after the user's OK.
+  macOS, Linux: `bash install.sh --uninstall "<project folder>"`, then the same with `--apply`.
+- It deletes only files that are unchanged since the install (by the SHA-256 in `docs/era-mini-lite/installed.sha256`)
+  and the skill links; lines `kept …` are files the user changed: leave them to the user. Never delete them yourself,
+  never use a recursive delete on a link.
+  Do not run it while another program is writing into the project (it checks, then deletes: a change in between is not
+  seen). A folder the installer made is removed when it ends up empty, even if the user had an empty folder of that name
+  before. A `stop` line means the record holds a line the installer never writes: nothing was deleted; tell the user.
+
 ---
 
 # Cài ERA Mini Lite — các bước cho AI (bản tiếng Việt)
@@ -69,7 +80,7 @@ Gói là thư mục đã giải nén, có `install.cmd`, `install.ps1`, `install
 
 - Chỉ dùng ổ là đĩa trong máy ghi được (không phải ổ CD/DVD hay khe thẻ nhớ trống).
 - Thư mục đó đã có bản khác hoặc file khác: không ghi đè, không trộn. Báo người dùng có gì ở đó và hỏi làm sao.
-- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.3/`). Đảm bảo các file nằm
+- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.4/`). Đảm bảo các file nằm
   thẳng trong thư mục gói, không lồng thêm một cấp. Trên Windows, `tar -xf <zip> -C <thư mục>` giải nén zip
   mà không cần script PowerShell.
 
@@ -98,3 +109,13 @@ Hỏi thư mục dự án. Mặc định: thư mục đang mở. Không bao gi�
 - Sau khi khởi động lại, hỏi: "Where do markdown drafts go in this project?" (Nháp markdown để ở đâu?)
   Trả lời đúng là `_scratch/` (`AGENTS.md` mục 5, Luật 2).
 - Báo lại thư mục gói, thư mục dự án và mọi dòng `warning` hoặc `error` của script cài.
+
+## 6. Gỡ sau này
+- Windows: người dùng có thể nhấp đúp `Go_ERA_Mini_Lite.cmd`. Với AI: `install.cmd --uninstall "<thư mục dự án>"`,
+  đưa xem danh sách, người dùng đồng ý rồi mới `install.cmd --uninstall --apply "<thư mục dự án>"`.
+  macOS, Linux: `bash install.sh --uninstall "<thư mục dự án>"`, rồi chạy lại kèm `--apply`.
+- Nó chỉ xóa file còn y nguyên từ lúc cài (theo SHA-256 trong `docs/era-mini-lite/installed.sha256`) và liên kết skill;
+  dòng `kept …` là file người dùng đã sửa: để người dùng quyết. Không tự xóa chúng, không xóa đệ quy trên liên kết.
+  Không chạy khi có chương trình khác đang ghi vào dự án (nó kiểm rồi mới xóa: thay đổi xen giữa thì không thấy). Thư mục
+  bộ cài đã tạo được xóa khi rỗng, kể cả khi người dùng vốn có thư mục rỗng cùng tên. Dòng `stop` nghĩa là sổ cài có dòng
+  bộ cài không bao giờ ghi: chưa xóa gì; báo người dùng.

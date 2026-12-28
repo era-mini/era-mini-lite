@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 — 2026-12-28
+- New: take ERA Mini Lite out of a project. On Windows double-click `Go_ERA_Mini_Lite.cmd` in the package folder, give the project folder, read the list and type `Y`. Or run `install.cmd --uninstall <project>` (only shows the list), then the same with `--apply`; `install.ps1 -Uninstall [-Apply]` and `bash install.sh --uninstall [--apply]` do the same.
+- The installers now write a list of what they installed (`docs/era-mini-lite/installed.sha256`). Uninstall removes only files that are still exactly as installed, keeps every file you changed, never goes into a link, and stops if the list looks wrong. A project installed with 1.0.3 or older has no list: uninstall says so and deletes nothing; the README ("To remove it") gives the steps by hand.
+- `install.sh` on Git Bash: the "target is inside the package folder" check now compares Windows-style long paths, so it also works when the same folder has two names (`/tmp/...` and `/c/Users/.../Temp/...`, or a short 8.3 name). If the path tool `cygpath` fails, the installer stops with an error and writes nothing.
+- Tests: `tests/test_uninstall.py` (uninstall for all three installers and the double-click file), four new cases in `tests/test_install.py`.
+
 ## 1.0.3 — 2026-12-26
 - `install.cmd`, `install.ps1`: the "target is inside the package folder" check follows junctions and symlinks first, so a link that points into the package (or a folder below such a link) is refused too. `install.sh` already did this (`pwd -P`); now a test shows it.
 - `install.cmd`, `install.sh`: the check also works when the package sits at the root of a drive (`D:\`) or at `/`. `install.cmd` run from a drive root now copies the skills too (before, it skipped them).

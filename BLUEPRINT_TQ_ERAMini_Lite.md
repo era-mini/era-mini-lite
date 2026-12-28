@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Package | ERA Mini Lite — rules, templates and two skills for disciplined AI coding |
-| Version | 1.0.3 |
+| Version | 1.0.4 |
 | Status | RELEASE |
 | Works with | Claude Code, Codex, Antigravity |
 | License | MIT (`LICENSE`, credits in `NOTICE.md`) |

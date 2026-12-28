@@ -65,6 +65,8 @@ Script làm gì:
 - Liên kết `.claude/skills/<skill>` (Claude Code) và `.agents/skills/<skill>` (Codex, Antigravity) về bản thật duy nhất
   ở `skills/<skill>`: Windows dùng junction (không cần quyền admin), macOS và Linux dùng symlink tương đối.
   Sửa skill một lần, mọi công cụ đều thấy.
+- Ghi các file đã chép, kèm SHA-256 từng file, vào `docs/era-mini-lite/installed.sha256`, để sau này gỡ sạch
+  (xem "Muốn gỡ" bên dưới).
 - Không bao giờ xóa gì, không cần mạng, không sửa cấu hình chung của máy. Chạy lại bao nhiêu lần cũng được.
 
 Nên biết:
@@ -115,10 +117,17 @@ cp -r skills/surgeon-editor skills/kiss-trimmer .agents/skills/
 - **Máy chỉ có 1 hoặc 2 trong 3 nền tảng:** vẫn cài đủ và không lỗi gì; phần của nền tảng chưa có chỉ nằm yên.
   Ví dụ chỉ có Claude Code: nó đọc `CLAUDE.md` và `.claude/skills/`, còn `.agents/` nằm yên. Sau này cài thêm
   Codex hay Antigravity thì dùng được ngay, không cần cài lại.
-- **Muốn gỡ** thì xóa các file và thư mục Lite đã thêm vào dự án (danh sách có trong output của script cài).
-  Gỡ liên kết skill trước (`.claude/skills/<skill>`, `.agents/skills/<skill>`), rồi mới xóa `skills/` và phần còn lại.
-  Windows: `cmd /c rmdir <liên kết>` chỉ gỡ liên kết. Đừng dùng `Remove-Item -Recurse` hay `rmdir /s` trên liên kết:
-  chúng có thể xóa luôn file thật trong `skills/`. macOS, Linux: `rm <liên kết>` (không `-r`, không có `/` ở cuối). Giữ lại file nào bạn đã sửa và còn cần. Script cài không thay đổi gì khác trên máy.
+- **Muốn gỡ:** trên Windows nhấp đúp `Go_ERA_Mini_Lite.cmd` trong thư mục gói, đưa thư mục dự án, đọc danh sách rồi
+  gõ `Y`. Hoặc chạy `install.cmd --uninstall "D:\du-an"` (cho xem danh sách), rồi chạy lại kèm `--apply`;
+  `install.ps1 -Uninstall [-Apply]` và `bash install.sh --uninstall [--apply]` cũng vậy.
+  Lúc cài, script ghi các file đã chép, kèm SHA-256 từng file, vào `docs/era-mini-lite/installed.sha256`. Lúc gỡ, nó chỉ
+  xóa các file đó khi còn y nguyên, gỡ liên kết skill khi còn trỏ về `skills/` của dự án đó, rồi xóa thư mục đã rỗng.
+  File bạn đã sửa được giữ lại và liệt kê (sổ ghi vẫn còn, để sau này chạy lại). Không bao giờ đi vào liên kết
+  (junction, symlink). Script cài không thay đổi gì khác trên máy.
+- **Cài từ trước khi có sổ ghi** (không có `docs/era-mini-lite/installed.sha256`): lệnh gỡ báo vậy và không xóa gì.
+  Xóa tay các file Lite đã thêm: gỡ liên kết skill trước (`.claude/skills/<skill>`, `.agents/skills/<skill>`), rồi mới
+  xóa `skills/` và phần còn lại. Windows: `cmd /c rmdir <liên kết>` chỉ gỡ liên kết. Đừng dùng `Remove-Item -Recurse` hay
+  `rmdir /s` trên liên kết: chúng có thể xóa luôn file thật trong `skills/`. macOS, Linux: `rm <liên kết>` (không `-r`, không có `/` ở cuối).
 
 ## Cần cài gì
 - Git và một trong ba: Claude Code, Codex, Antigravity.
