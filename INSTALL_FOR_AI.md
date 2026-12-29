@@ -19,7 +19,7 @@ Default place (no spaces in the path, so no path trouble):
 - Use a drive only if it is a local disk you can write to (not a CD/DVD drive or a card reader with no card).
 - That folder already exists and holds another version, or other files: do not overwrite or mix them.
   Tell the user what is there and ask what to do.
-- The release zip usually holds one top folder (for example `era-mini-lite-1.0.4/`). Make sure the files end up
+- The release zip usually holds one top folder (for example `era-mini-lite-1.0.5/`). Make sure the files end up
   directly in the package folder, not one level deeper. On Windows, `tar -xf <zip> -C <folder>` unpacks a zip
   without PowerShell scripts.
 
@@ -50,7 +50,8 @@ Ask for the project folder. Default: the folder that is open now. Never install 
 - Report the package folder, the project folder, and any `warning` or `error` lines from the installer.
 
 ## 6. Remove it later
-- Windows: the user can double-click `Go_ERA_Mini_Lite.cmd`. For you: `install.cmd --uninstall "<project folder>"`,
+- Windows: the user can double-click `Go_ERA_Mini_Lite.cmd` (its pair for installing is
+  `Cai_ERA_Mini_Lite.cmd`). For you: `install.cmd --uninstall "<project folder>"`,
   show the list, then `install.cmd --uninstall --apply "<project folder>"` only after the user's OK.
   macOS, Linux: `bash install.sh --uninstall "<project folder>"`, then the same with `--apply`.
 - It deletes only files that are unchanged since the install (by the SHA-256 in `docs/era-mini-lite/installed.sha256`)
@@ -80,7 +81,7 @@ Gói là thư mục đã giải nén, có `install.cmd`, `install.ps1`, `install
 
 - Chỉ dùng ổ là đĩa trong máy ghi được (không phải ổ CD/DVD hay khe thẻ nhớ trống).
 - Thư mục đó đã có bản khác hoặc file khác: không ghi đè, không trộn. Báo người dùng có gì ở đó và hỏi làm sao.
-- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.4/`). Đảm bảo các file nằm
+- File zip phát hành thường có một thư mục trên cùng (ví dụ `era-mini-lite-1.0.5/`). Đảm bảo các file nằm
   thẳng trong thư mục gói, không lồng thêm một cấp. Trên Windows, `tar -xf <zip> -C <thư mục>` giải nén zip
   mà không cần script PowerShell.
 
@@ -111,7 +112,8 @@ Hỏi thư mục dự án. Mặc định: thư mục đang mở. Không bao gi�
 - Báo lại thư mục gói, thư mục dự án và mọi dòng `warning` hoặc `error` của script cài.
 
 ## 6. Gỡ sau này
-- Windows: người dùng có thể nhấp đúp `Go_ERA_Mini_Lite.cmd`. Với AI: `install.cmd --uninstall "<thư mục dự án>"`,
+- Windows: người dùng có thể nhấp đúp `Go_ERA_Mini_Lite.cmd` (nút cài đi cặp là
+  `Cai_ERA_Mini_Lite.cmd`). Với AI: `install.cmd --uninstall "<thư mục dự án>"`,
   đưa xem danh sách, người dùng đồng ý rồi mới `install.cmd --uninstall --apply "<thư mục dự án>"`.
   macOS, Linux: `bash install.sh --uninstall "<thư mục dự án>"`, rồi chạy lại kèm `--apply`.
 - Nó chỉ xóa file còn y nguyên từ lúc cài (theo SHA-256 trong `docs/era-mini-lite/installed.sha256`) và liên kết skill;

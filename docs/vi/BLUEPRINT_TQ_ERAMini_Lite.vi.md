@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Gói | ERA Mini Lite — luật, khuôn và hai skill cho AI viết code có kỷ luật |
-| Phiên bản | 1.0.4 |
+| Phiên bản | 1.0.5 |
 | Trạng thái | PHÁT HÀNH |
 | Dùng với | Claude Code, Codex, Antigravity |
 | Giấy phép | MIT (`LICENSE`, ghi công ở `NOTICE.md`) |
@@ -43,9 +43,11 @@ era-mini-lite/
 ├── TASKS.md                       danh sách việc: mỗi việc một dòng ô tick, cuối có mục Bàn giao
 ├── IDEA_INBOX.md                  ý tưởng, luật chưa chốt
 ├── install.cmd                    script cài cho Windows (cmd.exe thuần, chạy được trên Windows mặc định)
+├── Cai_ERA_Mini_Lite.cmd          Windows, nhấp đúp: cài vào một dự án (có hỏi trước)
+├── Go_ERA_Mini_Lite.cmd           Windows, nhấp đúp: gỡ khỏi một dự án (có hỏi trước)
 ├── install.ps1                    script cài cho Windows PowerShell, khi đã cho chạy script
 ├── install.sh                     script cài cho macOS và Linux (bash)
-├── .gitattributes                 xuống dòng: LF toàn bộ, riêng install.cmd là CRLF
+├── .gitattributes                 xuống dòng: LF toàn bộ, riêng tệp .cmd là CRLF
 ├── .gitignore                     bí mật, nháp, code thử, liên kết skill
 ├── .claude/
 │   └── agents/reviewer.md         người kiểm chỉ đọc cho Claude Code (Read, Grep, Glob)

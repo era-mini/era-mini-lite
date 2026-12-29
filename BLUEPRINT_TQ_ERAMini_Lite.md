@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Package | ERA Mini Lite — rules, templates and two skills for disciplined AI coding |
-| Version | 1.0.4 |
+| Version | 1.0.5 |
 | Status | RELEASE |
 | Works with | Claude Code, Codex, Antigravity |
 | License | MIT (`LICENSE`, credits in `NOTICE.md`) |
@@ -43,9 +43,11 @@ era-mini-lite/
 ├── TASKS.md                       task list: one checkbox line per task, Handoff section at the end
 ├── IDEA_INBOX.md                  ideas and rules not settled yet
 ├── install.cmd                    installer for Windows (plain cmd.exe, runs on a default Windows)
+├── Cai_ERA_Mini_Lite.cmd          Windows, double-click: install into one project (asks first)
+├── Go_ERA_Mini_Lite.cmd           Windows, double-click: remove from one project (asks first)
 ├── install.ps1                    installer for Windows PowerShell, when scripts are allowed
 ├── install.sh                     installer for macOS and Linux (bash)
-├── .gitattributes                 line endings: LF everywhere, CRLF for install.cmd
+├── .gitattributes                 line endings: LF everywhere, CRLF for .cmd files
 ├── .gitignore                     secrets, drafts, experiments, skill links
 ├── .claude/
 │   └── agents/reviewer.md         read-only reviewer for Claude Code (Read, Grep, Glob)

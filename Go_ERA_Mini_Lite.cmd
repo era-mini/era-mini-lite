@@ -10,16 +10,19 @@ setlocal EnableExtensions DisableDelayedExpansion
 set "YES=0"
 set "TARGET="
 set "RC=0"
-if /i "%~1"=="--yes" (set "YES=1" & shift)
+if /i "%~1"=="--yes" (set "YES=1" & shift /1)
 if not "%~1"=="" set "TARGET=%~1"
 echo ERA Mini Lite - remove from a project (Go ERA Mini Lite khoi du an)
+if not exist "%~dp0install.cmd" (echo install.cmd is not next to this file. Unpack the whole zip first. / Hay giai nen ca goi truoc.& set "RC=2"& goto keep)
 if defined TARGET goto have_target
+if "%YES%"=="1" (echo --yes needs the project folder after it.& set "RC=2"& goto keep)
 echo Type or paste the project folder, then press Enter. An empty line stops.
 set /p "TARGET=Thu muc du an / Project folder: "
 if not defined TARGET goto keep
 set "TARGET=%TARGET:"=%"
 if not defined TARGET goto keep
 :have_target
+if "%TARGET:~0,1%"=="-" (echo That is an option, not a project folder.& set "RC=2"& goto keep)
 echo.
 call "%~dp0install.cmd" --uninstall "%TARGET%"
 set "RC=%ERRORLEVEL%"

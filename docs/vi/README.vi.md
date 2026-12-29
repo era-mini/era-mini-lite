@@ -22,6 +22,7 @@ Một file luật viết cho Claude Code, Codex và Antigravity.
 | `skills/kiss-trimmer/` | Skill tỉa hàm dài, if-else lồng sâu, code lặp, code "dự phòng". |
 | `docs/vi/AGENTS.vi.md` | Bản luật tiếng Việt để tham khảo. Lệch nhau thì `AGENTS.md` tiếng Anh thắng. |
 | `install.cmd`, `install.ps1`, `install.sh` | Script cài (mục "Cài đặt"): `install.cmd` cho Windows (cmd.exe thuần, chạy được trên Windows mặc định), `install.ps1` cho Windows PowerShell khi đã cho chạy script, `install.sh` cho macOS/Linux. Test: `tests/test_install.py`, `tests/test_install_cmd.py`. |
+| `Cai_ERA_Mini_Lite.cmd`, `Go_ERA_Mini_Lite.cmd` | Hai nút nhấp đúp trên Windows: cài vào một dự án, và gỡ khỏi dự án đó. Cả hai đều cho xem danh sách rồi mới hỏi. |
 | `INSTALL_FOR_AI.md` | Các bước cho AI khi được nhờ cài Lite: để gói ở đâu, chạy thử trước, không tắt lớp bảo vệ nào. Nằm lại trong gói. |
 | `BLUEPRINT_TQ_ERAMini_Lite.md` | Bản đồ gói: cây thư mục, các phần nối nhau, một ngày với Lite. |
 
@@ -41,6 +42,10 @@ Hoặc tự làm:
 ## Cài đặt
 Giải nén gói ở đâu cũng được, rồi chạy script cài từ thư mục gói, đích là thư mục dự án của bạn.
 Nên thử trước với `--dry-run` (`install.cmd`, `install.sh`) hoặc `-WhatIf` (`install.ps1`): script chỉ in việc sẽ làm, không ghi gì.
+
+Windows, hai nút (nhấp đúp trong thư mục gói):
+- **Cài:** `Cai_ERA_Mini_Lite.cmd`. Đưa thư mục dự án, đọc kế hoạch rồi gõ `Y`; gõ khác thì không ghi gì.
+- **Gỡ:** `Go_ERA_Mini_Lite.cmd`. Đưa thư mục dự án, đọc danh sách rồi gõ `Y` (xem "Muốn gỡ" bên dưới).
 
 Windows: nháy đúp `install.cmd` trong thư mục gói rồi dán thư mục dự án khi được hỏi, hoặc chạy trong cửa sổ lệnh
 mở ở thư mục gói (trong PowerShell gõ `.\install.cmd`):

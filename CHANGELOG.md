@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 — 2026-12-29
+- New: on Windows, double-click `Cai_ERA_Mini_Lite.cmd` to install into a project (shows the plan, asks, installs only on `Y`); it pairs with `Go_ERA_Mini_Lite.cmd`. Tests: `tests/test_nut_cai.py`.
+- Fix: `Go_ERA_Mini_Lite.cmd --yes` started from another folder did not find `install.cmd` and stopped without removing anything; double-clicking was not affected.
+- Fix: `Go_ERA_Mini_Lite.cmd --apply <project>` took `--apply` as the folder, asked for the folder and then removed without the `Y` question. Both buttons now refuse an option in place of the folder, `--yes` without a folder, and a missing `install.cmd` (exit code 2, nothing written).
+
 ## 1.0.4 — 2026-12-28
 - New: take ERA Mini Lite out of a project. On Windows double-click `Go_ERA_Mini_Lite.cmd` in the package folder, give the project folder, read the list and type `Y`. Or run `install.cmd --uninstall <project>` (only shows the list), then the same with `--apply`; `install.ps1 -Uninstall [-Apply]` and `bash install.sh --uninstall [--apply]` do the same.
 - The installers now write a list of what they installed (`docs/era-mini-lite/installed.sha256`). Uninstall removes only files that are still exactly as installed, keeps every file you changed, never goes into a link, and stops if the list looks wrong. A project installed with 1.0.3 or older has no list: uninstall says so and deletes nothing; the README ("To remove it") gives the steps by hand.

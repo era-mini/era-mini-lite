@@ -22,6 +22,7 @@ Map of the whole package, with the standard folder tree: [`BLUEPRINT_TQ_ERAMini_
 | `skills/kiss-trimmer/` | Skill: trim long functions, deep nesting, duplicate and "just in case" code. |
 | `docs/vi/AGENTS.vi.md` | Vietnamese reference copy of the rules. The English `AGENTS.md` wins if they differ. |
 | `install.cmd`, `install.ps1`, `install.sh` | Installers (section Install): `install.cmd` for Windows (plain cmd.exe, runs on a default Windows), `install.ps1` for Windows PowerShell when scripts are allowed, `install.sh` for macOS/Linux. Tests: `tests/test_install.py`, `tests/test_install_cmd.py`. |
+| `Cai_ERA_Mini_Lite.cmd`, `Go_ERA_Mini_Lite.cmd` | Windows double-click buttons: install into one project, and remove from it. Both show the list first and ask. |
 | `INSTALL_FOR_AI.md` | Steps for an AI asked to install Lite: where the package goes, dry run first, no protection switched off. Stays in the package. |
 | `BLUEPRINT_TQ_ERAMini_Lite.md` | Map of the package: folder tree, how the parts connect, a day with Lite. |
 
@@ -43,6 +44,10 @@ Or do it yourself:
 ## Install
 Unpack the package anywhere, then run the installer from the package folder with your project folder as the target.
 Try it first with `--dry-run` (`install.cmd`, `install.sh`) or `-WhatIf` (`install.ps1`): it prints what it would do and writes nothing.
+
+Windows, two buttons (double-click them in the package folder):
+- **Install:** `Cai_ERA_Mini_Lite.cmd`. Give the project folder, read the plan and type `Y`; anything else writes nothing.
+- **Remove:** `Go_ERA_Mini_Lite.cmd`. Give the project folder, read the list and type `Y` (see "To remove it" below).
 
 Windows: double-click `install.cmd` in the package folder and paste your project folder when it asks, or run it
 from a terminal opened in the package folder (in PowerShell, type `.\install.cmd`):
